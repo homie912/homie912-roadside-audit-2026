@@ -1,0 +1,32 @@
+name: NHTSA Compliance Audit
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+jobs:
+  compliance-audit:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Dependencies
+      run: |
+        pip install jsonschema pydantic
+        npm install -g ajv-cli@5.0.0 --force
+
+    - name: Generate Report
+      run: python scripts/generate-audit.py
+
+    - name: Upload Report
+      uses: actions/upload-artifact@v4
+      with:
+        path: audit-report.json
